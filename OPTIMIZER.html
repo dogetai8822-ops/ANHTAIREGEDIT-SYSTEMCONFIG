@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="cyber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070510" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>ANHTAIREGEDIT — Free Fire Web Optimizer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- =========================================================
+       CSS3 — DESIGN SYSTEM, GLASSMORPHISM, NEON & ANIMATIONS
+       ========================================================= -->
+  <style>
+    :root {
+      --bg-base: #06040d;
+      --bg-grad-1: rgba(139, 92, 246, 0.22);
+      --bg-grad-2: rgba(0, 245, 255, 0.16);
+      --bg-grad-3: rgba(255, 46, 85, 0.18);
+
+      --surface: rgba(15, 12, 29, 0.72);
+      --surface-strong: rgba(19, 15, 36, 0.88);
+      --surface-border: rgba(168, 85, 247, 0.35);
+
+      --neon-purple: #a855f7;
+      --neon-cyan: #00f5ff;
+      --neon-red: #ff335f;
+      --neon-green: #00ff88;
+
+      --text-main: #f8fafc;
+      --text-muted: #9ca3af;
+      --blur-amount: 16px;
+      --ui-speed: 0.28s;
+      --shadow-glow: 0 0 22px rgba(168, 85, 247, 0.25), 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Theme 2: Crimson Hyper */
+    html[data-theme="crimson"] {
+      --bg-base: #0b0307;
+      --bg-grad-1: rgba(255, 30, 86, 0.26);
+      --bg-grad-2: rgba(168, 85, 247, 0.16);
+      --bg-grad-3: rgba(0, 229, 255, 0.12);
+      --surface: rgba(25, 10, 18, 0.76);
+      --surface-strong: rgba(34, 12, 24, 0.9);
+      --surface-border: rgba(255, 51, 95, 0.42);
+      --neon-purple: #ff335f;
+      --neon-cyan: #ff7b00;
+      --shadow-glow: 0 0 24px rgba(255, 51, 95, 0.28), 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Theme 3: Aurora Matrix */
+    html[data-theme="aurora"] {
+      --bg-base: #030b0d;
+      --bg-grad-1: rgba(0, 245, 255, 0.22);
+      --bg-grad-2: rgba(0, 255, 136, 0.16);
+      --bg-grad-3: rgba(168, 85, 247, 0.16);
+      --surface: rgba(8, 22, 28, 0.75);
+      --surface-strong: rgba(11, 30, 38, 0.9);
+      --surface-border: rgba(0, 245, 255, 0.38);
+      --neon-purple: #00f5ff;
+      --neon-cyan: #00ff88;
+      --shadow-glow: 0 0 24px rgba(0, 245, 255, 0.25), 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Browser Performance Flags controlled by Toggles */
+    html.opt-reduce-lag {
+      --blur-amount: 4px;
+    }
+
+    html.opt-low-latency {
+      --ui-speed: 0.1s;
+    }
+
+    html.opt-touch * {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html.opt-gaming body {
+      overscroll-behavior: none;
+    }
+
+    html.opt-gfx-lite .glass-panel,
+    html.opt-gfx-lite .feature-card {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      font-family: 'Rajdhani', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 15%, var(--bg-grad-1), transparent 45%),
+        radial-gradient(circle at 85% 20%, var(--bg-grad-2), transparent 42%),
+        radial-gradient(circle at 50% 90%, var(--bg-grad-3), transparent 50%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient & Weather Canvases */
+    #weatherCanvas,
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #weatherCanvas { z-index: 1; }
+    #fxCanvas { z-index: 90; }
+
+    /* Ambient Glowing Orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.36;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: var(--neon-purple);
+      top: -60px;
+      left: -60px;
+    }
+    .orb-2 {
+      width: 260px;
+      height: 260px;
+      background: var(--neon-cyan);
+      bottom: -80px;
+      right: -50px;
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 200px;
+      height: 200px;
+      background: var(--neon-red);
+      top: 45%;
+      left: 55%;
+      opacity: 0.22;
+      animation-delay: -3s;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(26px, -24px, 0) scale(1.12); }
+    }
+
+    /* Typography Effects */
+    .rainbow-text {
+      background: linear-gradient(90deg, #ff3366, #ff9933, #ffee33, #33ff88, #00f5ff, #a855f7, #ff3388, #ff3366);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rainbowShift 4s linear infinite;
+    }
+
+    @keyframes rainbowShift {
+      to { background-position: 240% center; }
+    }
+
+    .neon-flicker {
+      animation: neonPulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes neonPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(0, 245, 255, 0.55)); opacity: 1; }
+      48% { filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.75)); opacity: 0.98; }
+      50% { opacity: 0.88; }
+      52% { opacity: 1; }
+    }
+
+    /* Glassmorphism Base */
+    .glass-panel {
+      background: var(--surface);
+      backdrop-filter: blur(var(--blur-amount));
+      -webkit-backdrop-filter: blur(var(--blur-amount));
+      border: 1px solid var(--surface-border);
+      box-shadow: var(--shadow-glow);
+      border-radius: 22px;
+    }
+
+    /* App Wrapper & Screen Transitions */
+    .app-root {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      width: 100%;
+    }
+
+    .view-screen {
+      width: 100%;
+      min-height: 100dvh;
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view-screen.hidden-screen {
+      display: none;
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    .view-screen.fade-out {
+      opacity: 0;
+      transform: scale(0.95) translateY(-10px);
+      pointer-events: none;
+    }
+
+    .view-screen.fade-in {
+      animation: screenEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenEnter {
+      from { opacity: 0; transform: scale(0.96) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =========================================================
+       LOGIN SCREEN
+       ========================================================= */
+    .login-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .login-card {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      padding: 32px 24px 26px;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-red), var(--neon-purple), var(--neon-cyan), var(--neon-green));
+    }
+
+    .brand-logo-box {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.25), rgba(0, 245, 255, 0.14));
+      border: 1.5px solid rgba(0, 245, 255, 0.55);
+      box-shadow: 0 0 26px rgba(0, 245, 255, 0.35), inset 0 0 18px rgba(168, 85, 247, 0.3);
+    }
+
+    .brand-logo-box svg {
+      width: 48px;
+      height: 48px;
+    }
+
+    .login-app-name {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.6rem, 6vw, 2.05rem);
+      text-align: center;
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+    }
+
+    .login-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-box input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 46px 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(5, 7, 15, 0.72);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color var(--ui-speed), box-shadow var(--ui-speed);
+    }
+
+    .input-box input:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.32);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 6px;
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .toggle-pass-btn:hover {
+      color: var(--neon-cyan);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .login-error {
+      min-height: 22px;
+      margin-bottom: 12px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--neon-red);
+      text-shadow: 0 0 10px rgba(255, 51, 95, 0.65);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .login-error.visible { opacity: 1; }
+
+    /* Rainbow Glowing Login Button */
+    .btn-rainbow-login {
+      position: relative;
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #fff;
+      cursor: pointer;
+      overflow: hidden;
+      z-index: 1;
+      background: #0d0a1a;
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.35), 0 0 36px rgba(168, 85, 247, 0.3);
+      transition: transform 0.18s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-rainbow-login::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      background: linear-gradient(90deg, #ff335f, #ffaa00, #00ff88, #00f5ff, #a855f7, #ff335f);
+      background-size: 300% 100%;
+      z-index: -2;
+      animation: rainbowShift 2.8s linear infinite;
+    }
+
+    .btn-rainbow-login::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 12, 34, 0.94), rgba(26, 14, 48, 0.9));
+      z-index: -1;
+    }
+
+    .btn-rainbow-login:hover {
+      box-shadow: 0 0 30px rgba(0, 245, 255, 0.6), 0 0 44px rgba(255, 51, 95, 0.45);
+    }
+
+    .shake-x {
+      animation: shakeX 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-9px); }
+      40% { transform: translateX(9px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    /* =========================================================
+       MAIN DASHBOARD
+       ========================================================= */
+    .dashboard-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Header */
+    .top-header {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .header-logo {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(0, 245, 255, 0.2));
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.3);
+    }
+
+    .header-titles {
+      min-width: 0;
+    }
+
+    .header-app-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.1rem, 4.3vw, 1.48rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid rgba(0, 255, 136, 0.45);
+      background: rgba(0, 255, 136, 0.1);
+      color: var(--neon-green);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.22);
+    }
+
+    .status-pill.offline {
+      border-color: rgba(255, 51, 95, 0.55);
+      background: rgba(255, 51, 95, 0.14);
+      color: var(--neon-red);
+      box-shadow: 0 0 12px rgba(255, 51, 95, 0.25);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+      animation: dotBlink 1.5s ease-in-out infinite;
+    }
+    @keyframes dotBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .clock-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      background: rgba(0, 245, 255, 0.08);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+    }
+
+    /* Quick Action Bar & Navigation Tabs */
+    .control-bar {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tab-btn {
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.68rem, 2.5vw, 0.82rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--ui-speed) ease;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(0, 245, 255, 0.22));
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.3);
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+
+    /* Interactive Gaming Buttons */
+    .action-btn {
+      position: relative;
+      overflow: hidden;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color var(--ui-speed), box-shadow var(--ui-speed), background var(--ui-speed), transform 0.15s;
+    }
+
+    .action-btn:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.32);
+    }
+
+    .action-btn.btn-danger {
+      border-color: rgba(255, 51, 95, 0.48);
+      color: #ffd6df;
+    }
+    .action-btn.btn-danger:hover {
+      border-color: var(--neon-red);
+      box-shadow: 0 0 16px rgba(255, 51, 95, 0.42);
+    }
+
+    .action-btn.btn-success {
+      border-color: rgba(0, 255, 136, 0.45);
+      color: #d7ffec;
+    }
+    .action-btn.btn-success:hover {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 16px rgba(0, 255, 136, 0.38);
+    }
+
+    /* Pop / Bounce + Border Glow on Press */
+    .is-bouncing {
+      animation: popBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.7) !important;
+      border-color: #fff !important;
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.91); }
+      65% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    /* Ripple Wave */
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(0, 245, 255, 0.35) 55%, transparent 100%);
+      animation: rippleExpand 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleExpand {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Summary & Progress Strip */
+    .summary-strip {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .summary-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .active-count-badge {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--neon-green);
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--neon-red), var(--neon-purple), var(--neon-cyan), var(--neon-green));
+      background-size: 200% 100%;
+      animation: rainbowShift 2.4s linear infinite;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 12px rgba(0, 245, 255, 0.6);
+    }
+
+    /* Page Tabs Content */
+    .tab-page {
+      display: none;
+    }
+    .tab-page.active-page {
+      display: block;
+      animation: pageSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pageSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 10 Feature Toggles Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .feature-card {
+      position: relative;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: var(--surface-strong);
+      backdrop-filter: blur(var(--blur-amount));
+      -webkit-backdrop-filter: blur(var(--blur-amount));
+      border: 1px solid rgba(255, 51, 95, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 0 14px rgba(255, 51, 95, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color var(--ui-speed), box-shadow var(--ui-speed), transform var(--ui-speed);
+    }
+
+    .feature-card.is-on {
+      border-color: rgba(0, 255, 136, 0.65);
+      box-shadow: 0 0 22px rgba(0, 255, 136, 0.22), inset 0 0 18px rgba(0, 255, 136, 0.1);
+    }
+
+    .feature-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .feature-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .feature-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+    }
+
+    .feature-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 51, 95, 0.18);
+      color: var(--neon-red);
+      border: 1px solid rgba(255, 51, 95, 0.55);
+      transition: all var(--ui-speed);
+    }
+
+    .feature-card.is-on .feature-badge {
+      background: rgba(0, 255, 136, 0.16);
+      color: var(--neon-green);
+      border-color: rgba(0, 255, 136, 0.65);
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
+    }
+
+    .feature-desc {
+      font-size: 0.85rem;
+      line-height: 1.35;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    /* Neon Switch Button */
+    .neon-switch {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      width: 66px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1.5px solid var(--neon-red);
+      background: linear-gradient(135deg, rgba(255, 51, 95, 0.35), rgba(110, 12, 34, 0.65));
+      box-shadow: 0 0 14px rgba(255, 51, 95, 0.4), inset 0 2px 6px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      padding: 0;
+      transition: all var(--ui-speed) cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .neon-switch[aria-checked="true"] {
+      border-color: var(--neon-green);
+      background: linear-gradient(135deg, rgba(0, 255, 136, 0.48), rgba(4, 108, 66, 0.78));
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.62), inset 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #ffd4dc);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      transition: transform var(--ui-speed) cubic-bezier(0.34, 1.56, 0.64, 1), background var(--ui-speed);
+    }
+
+    .neon-switch[aria-checked="true"] .switch-thumb {
+      transform: translateX(30px);
+      background: radial-gradient(circle at 30% 30%, #ffffff, #b9ffdf);
+    }
+
+    /* Telemetry Page */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 12px rgba(0, 245, 255, 0.4);
+    }
+
+    .stat-note {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    /* Settings Page */
+    .settings-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* Toast Notification */
+    .toast-stack {
+      position: fixed;
+      right: 14px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 14px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .toast-item {
+      max-width: 340px;
+      width: fit-content;
+      padding: 10px 15px;
+      border-radius: 13px;
+      background: rgba(12, 10, 26, 0.92);
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.35);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+      animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .toast-item.toast-on {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+    }
+
+    .toast-item.toast-off {
+      border-color: var(--neon-red);
+      box-shadow: 0 0 18px rgba(255, 51, 95, 0.35);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 520px) {
+      .toast-stack { align-items: center; }
+      .toast-item { width: 100%; text-align: center; }
+      .features-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="ambient-orb orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb orb-2" aria-hidden="true"></div>
+  <div class="ambient-orb orb-3" aria-hidden="true"></div>
+  <canvas id="weatherCanvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-root">
+    <!-- =========================================================
+         HTML5 — LOGIN GATE
+         ========================================================= -->
+    <section id="loginScreen" class="view-screen login-wrap">
+      <form id="loginForm" class="glass-panel login-card" novalidate>
+        <div class="brand-logo-box neon-flicker">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 5L54 16.5V33.5C54 46.5 44.5 55.8 32 59C19.5 55.8 10 46.5 10 33.5V16.5L32 5Z" fill="url(#cyberLogoGrad)" stroke="#00F5FF" stroke-width="2.4"/>
+            <path d="M35 16L21 34.5H31L28.5 48L43 29.5H32.5L35 16Z" fill="#FFFFFF"/>
+            <defs>
+              <linearGradient id="cyberLogoGrad" x1="10" y1="5" x2="54" y2="59" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#A855F7" stop-opacity="0.85"/>
+                <stop offset="0.55" stop-color="#2563EB" stop-opacity="0.65"/>
+                <stop offset="1" stop-color="#FF335F" stop-opacity="0.85"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <h1 class="login-app-name rainbow-text">ANHTAIREGEDIT</h1>
+        <p class="login-subtitle">GAMING CONTROL • WEB OPTIMIZER</p>
+
+        <div class="input-group">
+          <label for="usernameInput">Tài khoản</label>
+          <div class="input-box">
+            <input id="usernameInput" type="text" placeholder="Nhập tài khoản..." autocomplete="username" required />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="passwordInput">Mật khẩu</label>
+          <div class="input-box">
+            <input id="passwordInput" type="password" placeholder="Nhập mật khẩu..." autocomplete="current-password" required />
+            <button type="button" id="togglePassBtn" class="toggle-pass-btn" aria-label="Hiện hoặc ẩn mật khẩu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="login-error" role="alert">Sai tài khoản hoặc mật khẩu!</div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn-rainbow-login">LOGIN</button>
+      </form>
+    </section>
+
+    <!-- =========================================================
+         HTML5 — MAIN GAMING DASHBOARD
+         ========================================================= -->
+    <main id="dashboardScreen" class="view-screen hidden-screen" aria-hidden="true">
+      <div class="dashboard-shell">
+
+        <!-- Header -->
+        <header class="glass-panel top-header">
+          <div class="header-brand">
+            <div class="header-logo neon-flicker">
+              <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M32 5L54 16.5V33.5C54 46.5 44.5 55.8 32 59C19.5 55.8 10 46.5 10 33.5V16.5L32 5Z" fill="#A855F7" fill-opacity="0.45" stroke="#00F5FF" stroke-width="3"/>
+                <path d="M35 16L21 34.5H31L28.5 48L43 29.5H32.5L35 16Z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <div class="header-titles">
+              <h1 class="header-app-title rainbow-text">ANHTAIREGEDIT</h1>
+              <p class="header-sub">Web Optimization &amp; Browser Telemetry</p>
+            </div>
+          </div>
+
+          <div class="header-meta">
+            <div id="systemStatusPill" class="status-pill">
+              <span class="status-dot"></span>
+              <span id="systemStatusText">ONLINE</span>
+            </div>
+            <div id="realtimeClock" class="clock-pill">00:00:00</div>
+          </div>
+        </header>
+
+        <!-- Navigation & Quick Controls -->
+        <section class="glass-panel control-bar">
+          <nav class="nav-tabs" aria-label="Chuyển trang">
+            <button type="button" class="tab-btn active" data-tab="panelPage">TỐI ƯU (10)</button>
+            <button type="button" class="tab-btn" data-tab="telemetryPage">THÔNG SỐ THỰC</button>
+            <button type="button" class="tab-btn" data-tab="settingsPage">GIAO DIỆN &amp; CÀI ĐẶT</button>
+          </nav>
+
+          <div class="quick-actions">
+            <button type="button" id="toggleAllBtn" class="action-btn btn-success">⚡ BẬT TẤT CẢ</button>
+            <button type="button" id="weatherModeBtn" class="action-btn">❄️ SNOW MODE</button>
+            <button type="button" id="soundToggleBtn" class="action-btn">🔊 ÂM THANH: BẬT</button>
+            <button type="button" id="themeSwitchBtn" class="action-btn">🎨 ĐỔI GIAO DIỆN</button>
+            <button type="button" id="resetAllBtn" class="action-btn btn-danger">↺ RESET ALL</button>
+          </div>
+        </section>
+
+        <!-- Progress & Active Counter -->
+        <section class="glass-panel summary-strip">
+          <div class="summary-top">
+            <span id="progressLabel">Trạng thái tối ưu trình duyệt: Sẵn sàng</span>
+            <span id="activeCounter" class="active-count-badge">Đang bật: 0 / 10</span>
+          </div>
+          <div class="progress-track" aria-label="Thanh tiến trình">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </section>
+
+        <!-- PAGE 1: 10 Optimization Toggles -->
+        <section id="panelPage" class="tab-page active-page">
+          <div id="featuresGrid" class="features-grid"></div>
+        </section>
+
+        <!-- PAGE 2: Real Browser Telemetry (Honest APIs Only) -->
+        <section id="telemetryPage" class="tab-page">
+          <div class="telemetry-grid">
+            <article class="glass-panel stat-card">
+              <span class="stat-label">FPS Trình Duyệt (Thực tế)</span>
+              <span id="liveFpsVal" class="stat-value">-- FPS</span>
+              <p class="stat-note">Đo trực tiếp chu kỳ vẽ `requestAnimationFrame` của tab hiện tại.</p>
+            </article>
+
+            <article class="glass-panel stat-card">
+              <span class="stat-label">Bộ Nhớ Thiết Bị / JS Heap</span>
+              <span id="ramVal" class="stat-value">Đang kiểm tra</span>
+              <p class="stat-note" id="ramNote">Đọc `navigator.deviceMemory` / `performance.memory` nếu trình duyệt cấp phép.</p>
+            </article>
+
+            <article class="glass-panel stat-card">
+              <span class="stat-label">Mạng &amp; Độ Trễ Phản Hồi</span>
+              <span id="netVal" class="stat-value">--</span>
+              <p class="stat-note" id="netNote">Kiểm tra từ `navigator.connection` và thời gian phản hồi thực tế.</p>
+              <button type="button" id="pingTestBtn" class="action-btn" style="margin-top:6px;">📡 Đo độ trễ kết nối</button>
+            </article>
+
+            <article class="glass-panel stat-card">
+              <span class="stat-label">Màn Hình &amp; Cảm Ứng</span>
+              <span id="screenVal" class="stat-value">--</span>
+              <p class="stat-note" id="screenNote">Độ phân giải CSS, tỉ lệ DPR và trạng thái Wake Lock.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- PAGE 3: Theme, Weather & System Settings -->
+        <section id="settingsPage" class="tab-page">
+          <div class="glass-panel settings-panel">
+            <div class="setting-row">
+              <div>
+                <h2 class="feature-name">Hiệu ứng nền (Tuyết / Mưa)</h2>
+                <p class="feature-desc">Chuyển đổi trực tiếp hiệu ứng hạt rơi trên Canvas.</p>
+              </div>
+              <button type="button" id="settingsWeatherBtn" class="action-btn">Chuyển Snow / Rain</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <h2 class="feature-name">Chủ đề giao diện</h2>
+                <p class="feature-desc">Xoay vòng: Cyber Neon • Crimson Hyper • Aurora Matrix.</p>
+              </div>
+              <button type="button" id="settingsThemeBtn" class="action-btn">Đổi màu giao diện</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <h2 class="feature-name">Chế độ Toàn Màn Hình</h2>
+                <p class="feature-desc">Mở rộng không gian thao tác trên điện thoại Android (Fullscreen API).</p>
+              </div>
+              <button type="button" id="fullscreenBtn" class="action-btn">⛶ Toàn màn hình</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <h2 class="feature-name">Phiên đăng nhập</h2>
+                <p class="feature-desc">Đăng xuất về cổng xác thực tài khoản.</p>
+              </div>
+              <button type="button" id="logoutBtn" class="action-btn btn-danger">⎋ Đăng xuất</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- =========================================================
+       JAVASCRIPT — REAL BROWSER OPTIMIZATIONS, AUDIO, FX & STATE
+       ========================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'ditmemay_ff_optimizer_v2';
+
+      const FEATURES = [
+        {
+          id: 'fpsBoost',
+          name: 'Tối ưu FPS',
+          desc: 'Mở khóa nhịp vẽ Canvas theo tần số quét thực của màn hình (tắt giới hạn 30fps).'
+        },
+        {
+          id: 'reduceLag',
+          name: 'Giảm giật lag',
+          desc: 'Giảm tải hiệu ứng làm mờ backdrop-filter và mật độ hạt nền để cuộn mượt hơn.'
+        },
+        {
+          id: 'touchOptimize',
+          name: 'Tối ưu cảm ứng',
+          desc: 'Áp dụng touch-action: manipulation loại bỏ độ trễ chạm 300ms trên Android.'
+        },
+        {
+          id: 'ramOptimize',
+          name: 'Tối ưu RAM',
+          desc: 'Giới hạn bộ nhớ đệm hạt hiệu ứng & giải phóng mảng tạm không dùng trong tab.'
+        },
+        {
+          id: 'perfBoost',
+          name: 'Tối ưu hiệu suất',
+          desc: 'Yêu cầu Screen Wake Lock (nếu hỗ trợ) giữ màn hình tỉnh táo khi thao tác.'
+        },
+        {
+          id: 'lowLatency',
+          name: 'Giảm độ trễ',
+          desc: 'Rút ngắn thời gian chuyển tiếp giao diện xuống 100ms cho phản hồi tức thì.'
+        },
+        {
+          id: 'gfxOptimize',
+          name: 'Tối ưu đồ họa',
+          desc: 'Tự động tinh chỉnh tỉ lệ sắc nét Canvas DPR (tối ưu hiệu năng/độ nét).'
+        },
+        {
+          id: 'gamingMode',
+          name: 'Chế độ Gaming',
+          desc: 'Khóa kéo giãn trang (overscroll-behavior) & bật rung phản hồi nhẹ khi chạm.'
+        },
+        {
+          id: 'netOptimize',
+          name: 'Tối ưu mạng',
+          desc: 'Giám sát trạng thái kết nối thực và đo RTT mạng qua trình duyệt.'
+        },
+        {
+          id: 'stabilityBoost',
+          name: 'Tăng độ ổn định',
+          desc: 'Tự động lưu cấu hình vào LocalStorage và tạm giảm tải khi ẩn tab.'
+        }
+      ];
+
+      const THEMES = [
+        { id: 'cyber', label: 'Cyber Neon' },
+        { id: 'crimson', label: 'Crimson Hyper' },
+        { id: 'aurora', label: 'Aurora Matrix' }
+      ];
+
+      const defaultState = {
+        loggedIn: false,
+        weather: 'snow', // 'snow' | 'rain'
+        themeIndex: 0,
+        soundEnabled: true,
+        toggles: Object.fromEntries(FEATURES.map(f => [f.id, false]))
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            loggedIn: Boolean(parsed.loggedIn),
+            weather: parsed.weather === 'rain' ? 'rain' : 'snow',
+            themeIndex: Number.isInteger(parsed.themeIndex) ? parsed.themeIndex % THEMES.length : 0,
+            soundEnabled: parsed.soundEnabled !== false,
+            toggles: { ...defaultState.toggles, ...(parsed.toggles || {}) }
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+      let wakeLockSentinel = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors cleanly
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 1. Web Audio API (Gentle Click, ON Chime, OFF Tone)
+      // ---------------------------------------------------------
+      let audioCtx = null;
+      function getAudioContext() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      const soundFX = {
+        click() {
+          if (!state.soundEnabled) return;
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.045);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        },
+        toggleOn() {
+          if (!state.soundEnabled) return;
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const t = now + idx * 0.055;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.12, t + 0.09);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.15);
+          });
+        },
+        toggleOff() {
+          if (!state.soundEnabled) return;
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.11);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.1, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+      };
+
+      // ---------------------------------------------------------
+      // 2. Canvas Weather (Snow / Rain) + Particle Bursts + Live FPS
+      // ---------------------------------------------------------
+      const weatherCanvas = document.getElementById('weatherCanvas');
+      const wCtx = weatherCanvas.getContext('2d');
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fCtx = fxCanvas.getContext('2d');
+
+      let vw = window.innerWidth;
+      let vh = window.innerHeight;
+      let currentDpr = 1;
+
+      function resizeAllCanvases() {
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        const maxDpr = state.toggles.gfxOptimize ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+        currentDpr = maxDpr;
+        for (const c of [weatherCanvas, fxCanvas]) {
+          c.width = Math.floor(vw * currentDpr);
+          c.height = Math.floor(vh * currentDpr);
+          c.getContext('2d').setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+        }
+      }
+      window.addEventListener('resize', resizeAllCanvases);
+
+      const snowPool = Array.from({ length: 85 }, () => ({
+        x: Math.random() * vw,
+        y: Math.random() * vh,
+        r: 1.2 + Math.random() * 2.6,
+        vy: 0.6 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + Math.random() * 0.55
+      }));
+
+      const rainPool = Array.from({ length: 110 }, () => ({
+        x: Math.random() * vw,
+        y: Math.random() * vh,
+        len: 11 + Math.random() * 15,
+        vy: 8 + Math.random() * 6,
+        vx: -1.1 - Math.random() * 0.7,
+        alpha: 0.22 + Math.random() * 0.38
+      }));
+
+      const burstParticles = [];
+      const BURST_COLORS = ['#00f5ff', '#a855f7', '#00ff88', '#ff335f', '#ffffff'];
+
+      function spawnButtonBurst(el, accentColor) {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxParticles = state.toggles.ramOptimize ? 10 : 20;
+        if (burstParticles.length > 140) burstParticles.length = 80;
+
+        for (let i = 0; i < maxParticles; i++) {
+          const angle = (Math.PI * 2 * i) / maxParticles + (Math.random() - 0.5) * 0.4;
+          const speed = 2.2 + Math.random() * 4.5;
+          burstParticles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 2 + Math.random() * 2.8,
+            alpha: 1,
+            decay: 0.025 + Math.random() * 0.02,
+            color: accentColor || BURST_COLORS[i % BURST_COLORS.length]
+          });
+        }
+      }
+
+      // Button Pop + Ripple Helper
+      function triggerButtonFX(btn, event, particleColor) {
+        btn.classList.remove('is-bouncing');
+        void btn.offsetWidth;
+        btn.classList.add('is-bouncing');
+
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple-wave';
+        ripple.style.width = ripple.style.height = `${size}px`;
+        const clientX = event && event.clientX ? event.clientX : rect.left + rect.width / 2;
+        const clientY = event && event.clientY ? event.clientY : rect.top + rect.height / 2;
+        ripple.style.left = `${clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${clientY - rect.top - size / 2}px`;
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 580);
+
+        spawnButtonBurst(btn, particleColor);
+        if (state.toggles.gamingMode && navigator.vibrate) {
+          navigator.vibrate(14);
+        }
+      }
+
+      // Live FPS measurement
+      let frameCount = 0;
+      let lastFpsTick = performance.now();
+      let lastDrawTime = 0;
+      let measuredFps = 0;
+      const liveFpsVal = document.getElementById('liveFpsVal');
+
+      function renderLoop(now) {
+        requestAnimationFrame(renderLoop);
+
+        // If stabilityBoost is on and tab is hidden, skip work
+        if (state.toggles.stabilityBoost && document.hidden) return;
+
+        // If fpsBoost is OFF, cap weather redraws near ~30fps to save battery; if ON, uncap to display refresh rate
+        const minInterval = state.toggles.fpsBoost ? 0 : 32;
+        if (now - lastDrawTime < minInterval) return;
+        lastDrawTime = now;
+
+        // Measure actual loop FPS
+        frameCount++;
+        if (now - lastFpsTick >= 500) {
+          measuredFps = Math.round((frameCount * 1000) / (now - lastFpsTick));
+          frameCount = 0;
+          lastFpsTick = now;
+          if (liveFpsVal) {
+            liveFpsVal.textContent = `${measuredFps} FPS`;
+          }
+        }
+
+        // Draw Weather
+        wCtx.clearRect(0, 0, vw, vh);
+        const densityFactor = state.toggles.reduceLag ? 0.45 : 1;
+
+        if (state.weather === 'snow') {
+          const count = Math.floor(snowPool.length * densityFactor);
+          for (let i = 0; i < count; i++) {
+            const s = snowPool[i];
+            s.phase += 0.022;
+            s.x += Math.sin(s.phase) * 0.5;
+            s.y += s.vy;
+            if (s.y > vh + 8) {
+              s.y = -8;
+              s.x = Math.random() * vw;
+            }
+            wCtx.fillStyle = `rgba(235, 248, 255, ${s.alpha})`;
+            wCtx.beginPath();
+            wCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            wCtx.fill();
+          }
+        } else {
+          const count = Math.floor(rainPool.length * densityFactor);
+          wCtx.lineCap = 'round';
+          wCtx.lineWidth = 1.2;
+          for (let i = 0; i < count; i++) {
+            const r = rainPool[i];
+            wCtx.strokeStyle = `rgba(145, 232, 255, ${r.alpha})`;
+            wCtx.beginPath();
+            wCtx.moveTo(r.x, r.y);
+            wCtx.lineTo(r.x + r.vx * 1.4, r.y + r.len);
+            wCtx.stroke();
+            r.x += r.vx;
+            r.y += r.vy;
+            if (r.y > vh + 20 || r.x < -20) {
+              r.y = -20;
+              r.x = Math.random() * (vw + 60);
+            }
+          }
+        }
+
+        // Draw Burst Particles
+        if (burstParticles.length > 0) {
+          fCtx.clearRect(0, 0, vw, vh);
+          for (let i = burstParticles.length - 1; i >= 0; i--) {
+            const p = burstParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.94;
+            p.vy *= 0.94;
+            p.alpha -= p.decay;
+            if (p.alpha <= 0) {
+              burstParticles.splice(i, 1);
+              continue;
+            }
+            fCtx.globalAlpha = p.alpha;
+            fCtx.fillStyle = p.color;
+            fCtx.beginPath();
+            fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            fCtx.fill();
+          }
+          fCtx.globalAlpha = 1;
+        } else {
+          fCtx.clearRect(0, 0, vw, vh);
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 3. Toast & Loading Progress Bar
+      // ---------------------------------------------------------
+      const toastStack = document.getElementById('toastStack');
+      function showToast(msg, variant = 'info') {
+        const limit = state.toggles.ramOptimize ? 2 : 4;
+        while (toastStack.children.length >= limit) {
+          toastStack.firstElementChild.remove();
+        }
+        const el = document.createElement('div');
+        el.className = `toast-item ${variant === 'on' ? 'toast-on' : variant === 'off' ? 'toast-off' : ''}`;
+        el.textContent = msg;
+        toastStack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2300);
+      }
+
+      const progressFill = document.getElementById('progressFill');
+      const progressLabel = document.getElementById('progressLabel');
+      const activeCounter = document.getElementById('activeCounter');
+
+      function updateProgressUI(customMessage) {
+        const activeCount = FEATURES.filter(f => state.toggles[f.id]).length;
+        const pct = Math.round((activeCount / FEATURES.length) * 100);
+        activeCounter.textContent = `Đang bật: ${activeCount} / ${FEATURES.length}`;
+        progressFill.style.width = `${pct}%`;
+        progressLabel.textContent = customMessage || (activeCount === 0
+          ? 'Trạng thái tối ưu trình duyệt: Chế độ mặc định'
+          : `Đã kích hoạt ${pct}% cấu hình tối ưu trình duyệt`);
+      }
+
+      // ---------------------------------------------------------
+      // 4. Apply Real Browser Optimizations
+      // ---------------------------------------------------------
+      async function syncWakeLock(shouldEnable) {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          if (shouldEnable && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+              wakeLockSentinel = null;
+            });
+          } else if (!shouldEnable && wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch {
+          // Wake lock might be declined by battery saver or inactive tab
+        }
+      }
+
+      function applyAllBrowserEffects() {
+        const root = document.documentElement;
+        root.classList.toggle('opt-reduce-lag', state.toggles.reduceLag);
+        root.classList.toggle('opt-touch', state.toggles.touchOptimize);
+        root.classList.toggle('opt-low-latency', state.toggles.lowLatency);
+        root.classList.toggle('opt-gfx-lite', state.toggles.gfxOptimize);
+        root.classList.toggle('opt-gaming', state.toggles.gamingMode);
+
+        if (state.toggles.ramOptimize && burstParticles.length > 40) {
+          burstParticles.length = 40;
+        }
+
+        resizeAllCanvases();
+        syncWakeLock(state.toggles.perfBoost);
+        updateTelemetry();
+      }
+
+      // ---------------------------------------------------------
+      // 5. Render 10 Feature Cards
+      // ---------------------------------------------------------
+      const featuresGrid = document.getElementById('featuresGrid');
+
+      function renderFeatureCards() {
+        featuresGrid.innerHTML = '';
+        FEATURES.forEach((feat, index) => {
+          const isOn = Boolean(state.toggles[feat.id]);
+          const card = document.createElement('article');
+          card.className = `feature-card ${isOn ? 'is-on' : ''}`;
+          card.dataset.id = feat.id;
+
+          card.innerHTML = `
+            <div class="feature-info">
+              <div class="feature-head">
+                <h2 class="feature-name">${index + 1}. ${feat.name}</h2>
+                <span class="feature-badge">${isOn ? 'ON' : 'OFF'}</span>
+              </div>
+              <p class="feature-desc">${feat.desc}</p>
+            </div>
+            <button
+              type="button"
+              class="neon-switch"
+              role="switch"
+              aria-checked="${isOn}"
+              aria-label="${feat.name}"
+            >
+              <span class="switch-thumb"></span>
+            </button>
+          `;
+
+          const btn = card.querySelector('.neon-switch');
+          const badge = card.querySelector('.feature-badge');
+
+          btn.addEventListener('click', (e) => {
+            const nextVal = !state.toggles[feat.id];
+            state.toggles[feat.id] = nextVal;
+
+            btn.setAttribute('aria-checked', String(nextVal));
+            card.classList.toggle('is-on', nextVal);
+            badge.textContent = nextVal ? 'ON' : 'OFF';
+
+            triggerButtonFX(btn, e, nextVal ? '#00ff88' : '#ff335f');
+            if (nextVal) {
+              soundFX.toggleOn();
+              showToast(`Đã bật: ${feat.name}`, 'on');
+            } else {
+              soundFX.toggleOff();
+              showToast(`Đã tắt: ${feat.name}`, 'off');
+            }
+
+            if (feat.id === 'netOptimize' && nextVal) {
+              measureNetworkLatency();
+            }
+
+            applyAllBrowserEffects();
+            updateProgressUI();
+            saveState();
+          });
+
+          featuresGrid.appendChild(card);
+        });
+      }
+
+      // ---------------------------------------------------------
+      // 6. Real Browser Telemetry
+      // ---------------------------------------------------------
+      const ramVal = document.getElementById('ramVal');
+      const ramNote = document.getElementById('ramNote');
+      const netVal = document.getElementById('netVal');
+      const netNote = document.getElementById('netNote');
+      const screenVal = document.getElementById('screenVal');
+      const screenNote = document.getElementById('screenNote');
+      const systemStatusPill = document.getElementById('systemStatusPill');
+      const systemStatusText = document.getElementById('systemStatusText');
+
+      function updateOnlineStatus() {
+        const online = navigator.onLine;
+        systemStatusPill.classList.toggle('offline', !online);
+        systemStatusText.textContent = online ? 'ONLINE' : 'OFFLINE';
+      }
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+
+      function updateTelemetry() {
+        // Memory (only real exposed APIs)
+        if (performance.memory) {
+          const usedMB = Math.round(performance.memory.usedJSHeapSize / 1048576);
+          const limitMB = Math.round(performance.memory.jsHeapSizeLimit / 1048576);
+          ramVal.textContent = `${usedMB} / ${limitMB} MB`;
+          ramNote.textContent = 'JS Heap thực tế của tab trình duyệt.';
+        } else if (navigator.deviceMemory) {
+          ramVal.textContent = `~${navigator.deviceMemory} GB RAM`;
+          ramNote.textContent = 'Giá trị ước lượng từ navigator.deviceMemory.';
+        } else {
+          ramVal.textContent = 'Giới hạn quyền';
+          ramNote.textContent = 'Trình duyệt không cấp quyền đọc RAM hệ thống.';
+        }
+
+        // Network Connection Info
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn) {
+          const rttText = typeof conn.rtt === 'number' ? `${conn.rtt}ms` : 'N/A';
+          netVal.textContent = `${(conn.effectiveType || 'net').toUpperCase()} • ${rttText}`;
+          netNote.textContent = `Downlink ước tính: ${conn.downlink || '?'} Mbps (${navigator.onLine ? 'Online' : 'Offline'}).`;
+        } else {
+          netVal.textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
+          netNote.textContent = 'Trình duyệt không hỗ trợ NetworkInformation API.';
+        }
+
+        // Screen & DPR
+        screenVal.textContent = `${window.innerWidth}×${window.innerHeight} @${currentDpr}x`;
+        screenNote.textContent = `Wake Lock: ${wakeLockSentinel ? 'Đang bật' : 'Tắt'} • Cảm ứng: ${navigator.maxTouchPoints || 0} điểm`;
+      }
+
+      async function measureNetworkLatency() {
+        if (!navigator.onLine) {
+          netVal.textContent = 'OFFLINE';
+          showToast('Thiết bị đang ngoại tuyến!', 'off');
+          return;
+        }
+        const t0 = performance.now();
+        try {
+          await fetch(window.location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' });
+          const rtt = Math.max(1, Math.round(performance.now() - t0));
+          netVal.textContent = `${rtt} ms (HTTP)`;
+          showToast(`Độ trễ phản hồi thực: ${rtt} ms`, 'on');
+        } catch {
+          netVal.textContent = navigator.onLine ? 'ONLINE (Local)' : 'OFFLINE';
+          showToast('Đang chạy từ file nội bộ (file://)', 'info');
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 7. Login & Screen Transition
+      // ---------------------------------------------------------
+      const loginScreen = document.getElementById('loginScreen');
+      const dashboardScreen = document.getElementById('dashboardScreen');
+      const loginForm = document.getElementById('loginForm');
+      const usernameInput = document.getElementById('usernameInput');
+      const passwordInput = document.getElementById('passwordInput');
+      const togglePassBtn = document.getElementById('togglePassBtn');
+      const loginError = document.getElementById('loginError');
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
+      togglePassBtn.addEventListener('click', () => {
+        soundFX.click();
+        const isPwd = passwordInput.type === 'password';
+        passwordInput.type = isPwd ? 'text' : 'password';
+      });
+
+      function showDashboard(immediate = false) {
+        if (immediate) {
+          loginScreen.classList.add('hidden-screen');
+          dashboardScreen.classList.remove('hidden-screen');
+          dashboardScreen.setAttribute('aria-hidden', 'false');
+          return;
+        }
+        loginScreen.classList.add('fade-out');
+        setTimeout(() => {
+          loginScreen.classList.add('hidden-screen');
+          loginScreen.classList.remove('fade-out');
+          dashboardScreen.classList.remove('hidden-screen');
+          dashboardScreen.classList.add('fade-in');
+          dashboardScreen.setAttribute('aria-hidden', 'false');
+          showToast('Đăng nhập thành công! Chào ANHTAIREGEDIT', 'on');
+        }, 420);
+      }
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        triggerButtonFX(loginSubmitBtn, e, '#00f5ff');
+
+        const user = usernameInput.value.trim();
+        const pass = passwordInput.value;
+
+        if (user === 'ANHTAIREGEDIT' && pass === 'ANHTAITRUMCONFIGVIETNAM') {
+          soundFX.toggleOn();
+          loginError.classList.remove('visible');
+          state.loggedIn = true;
+          saveState();
+          showDashboard(false);
+        } else {
+          soundFX.toggleOff();
+          loginError.classList.add('visible');
+          loginForm.classList.remove('shake-x');
+          void loginForm.offsetWidth;
+          loginForm.classList.add('shake-x');
+        }
+      });
+
+      // ---------------------------------------------------------
+      // 8. Dashboard Controls, Tabs, Theme, Weather, Sound, Reset
+      // ---------------------------------------------------------
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPages = document.querySelectorAll('.tab-page');
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          soundFX.click();
+          triggerButtonFX(btn, e, '#00f5ff');
+          const targetId = btn.dataset.tab;
+          tabButtons.forEach(b => b.classList.toggle('active', b === btn));
+          tabPages.forEach(p => p.classList.toggle('active-page', p.id === targetId));
+          if (targetId === 'telemetryPage') updateTelemetry();
+        });
+      });
+
+      const toggleAllBtn = document.getElementById('toggleAllBtn');
+      const weatherModeBtn = document.getElementById('weatherModeBtn');
+      const settingsWeatherBtn = document.getElementById('settingsWeatherBtn');
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const themeSwitchBtn = document.getElementById('themeSwitchBtn');
+      const settingsThemeBtn = document.getElementById('settingsThemeBtn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const pingTestBtn = document.getElementById('pingTestBtn');
+
+      function syncControlLabels() {
+        const allOn = FEATURES.every(f => state.toggles[f.id]);
+        toggleAllBtn.textContent = allOn ? '⛔ TẮT TẤT CẢ' : '⚡ BẬT TẤT CẢ';
+        toggleAllBtn.className = `action-btn ${allOn ? 'btn-danger' : 'btn-success'}`;
+
+        weatherModeBtn.textContent = state.weather === 'snow' ? '❄️ SNOW MODE' : '🌧️ RAIN MODE';
+        soundToggleBtn.textContent = state.soundEnabled ? '🔊 ÂM THANH: BẬT' : '🔇 ÂM THANH: TẮT';
+        document.documentElement.setAttribute('data-theme', THEMES[state.themeIndex].id);
+      }
+
+      toggleAllBtn.addEventListener('click', (e) => {
+        const allOn = FEATURES.every(f => state.toggles[f.id]);
+        const target = !allOn;
+        FEATURES.forEach(f => { state.toggles[f.id] = target; });
+        triggerButtonFX(toggleAllBtn, e, target ? '#00ff88' : '#ff335f');
+        if (target) {
+          soundFX.toggleOn();
+          showToast('Đã bật toàn bộ 10 chức năng tối ưu!', 'on');
+        } else {
+          soundFX.toggleOff();
+          showToast('Đã tắt toàn bộ chức năng!', 'off');
+        }
+        renderFeatureCards();
+        applyAllBrowserEffects();
+        updateProgressUI();
+        syncControlLabels();
+        saveState();
+      });
+
+      function cycleWeather(e, sourceBtn) {
+        state.weather = state.weather === 'snow' ? 'rain' : 'snow';
+        soundFX.click();
+        triggerButtonFX(sourceBtn, e, '#00f5ff');
+        syncControlLabels();
+        saveState();
+        showToast(state.weather === 'snow' ? 'Đã chuyển sang Snow Mode ❄️' : 'Đã chuyển sang Rain Mode 🌧️');
+      }
+
+      weatherModeBtn.addEventListener('click', (e) => cycleWeather(e, weatherModeBtn));
+      settingsWeatherBtn.addEventListener('click', (e) => cycleWeather(e, settingsWeatherBtn));
+
+      soundToggleBtn.addEventListener('click', (e) => {
+        state.soundEnabled = !state.soundEnabled;
+        if (state.soundEnabled) soundFX.toggleOn();
+        triggerButtonFX(soundToggleBtn, e, '#a855f7');
+        syncControlLabels();
+        saveState();
+        showToast(state.soundEnabled ? 'Đã bật âm thanh hiệu ứng' : 'Đã tắt toàn bộ âm thanh');
+      });
+
+      function cycleTheme(e, sourceBtn) {
+        state.themeIndex = (state.themeIndex + 1) % THEMES.length;
+        soundFX.click();
+        triggerButtonFX(sourceBtn, e, '#a855f7');
+        syncControlLabels();
+        saveState();
+        showToast(`Giao diện: ${THEMES[state.themeIndex].label}`);
+      }
+
+      themeSwitchBtn.addEventListener('click', (e) => cycleTheme(e, themeSwitchBtn));
+      settingsThemeBtn.addEventListener('click', (e) => cycleTheme(e, settingsThemeBtn));
+
+      resetAllBtn.addEventListener('click', (e) => {
+        soundFX.toggleOff();
+        triggerButtonFX(resetAllBtn, e, '#ff335f');
+        state.weather = 'snow';
+        state.themeIndex = 0;
+        state.soundEnabled = true;
+        FEATURES.forEach(f => { state.toggles[f.id] = false; });
+        renderFeatureCards();
+        applyAllBrowserEffects();
+        updateProgressUI('Đã đặt lại toàn bộ cấu hình mặc định');
+        syncControlLabels();
+        saveState();
+        showToast('RESET ALL hoàn tất!', 'off');
+      });
+
+      fullscreenBtn.addEventListener('click', async (e) => {
+        soundFX.click();
+        triggerButtonFX(fullscreenBtn, e, '#00f5ff');
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            showToast('Đã bật chế độ Toàn Màn Hình', 'on');
+          } else {
+            await document.exitFullscreen();
+            showToast('Đã thoát Toàn Màn Hình');
+          }
+        } catch {
+          showToast('Trình duyệt không cho phép Fullscreen tự động', 'off');
+        }
+      });
+
+      pingTestBtn.addEventListener('click', (e) => {
+        soundFX.click();
+        triggerButtonFX(pingTestBtn, e, '#00f5ff');
+        measureNetworkLatency();
+      });
+
+      logoutBtn.addEventListener('click', (e) => {
+        soundFX.toggleOff();
+        triggerButtonFX(logoutBtn, e, '#ff335f');
+        state.loggedIn = false;
+        saveState();
+        dashboardScreen.classList.add('fade-out');
+        setTimeout(() => {
+          dashboardScreen.classList.add('hidden-screen');
+          dashboardScreen.classList.remove('fade-out');
+          dashboardScreen.setAttribute('aria-hidden', 'true');
+          loginScreen.classList.remove('hidden-screen');
+          loginScreen.classList.add('fade-in');
+          usernameInput.value = '';
+          passwordInput.value = '';
+        }, 380);
+      });
+
+      // Real-time Clock
+      const realtimeClock = document.getElementById('realtimeClock');
+      function updateClock() {
+        const now = new Date();
+        realtimeClock.textContent = now.toLocaleTimeString('vi-VN', { hour12: false });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Re-acquire Wake Lock when returning to tab if perfBoost is ON
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.toggles.perfBoost) {
+          syncWakeLock(true);
+        }
+      });
+
+      // Initialize App
+      resizeAllCanvases();
+      renderFeatureCards();
+      syncControlLabels();
+      updateOnlineStatus();
+      updateProgressUI();
+      applyAllBrowserEffects();
+      if (state.loggedIn) showDashboard(true);
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>
